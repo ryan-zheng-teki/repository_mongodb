@@ -1,5 +1,4 @@
-from functools import wraps
-from typing import Any, Callable, Dict, Type, Tuple
+from typing import Any, Dict, Type, Tuple
 import threading
 
 from repository_mongodb.transaction_management import transactional

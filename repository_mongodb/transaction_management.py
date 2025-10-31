@@ -2,13 +2,13 @@ import logging
 from contextlib import contextmanager
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
-from repository_mongodb.mongo_client import get_mongo_client, session_context_var
+from repository_mongodb.mongo_client import session_context_var
 from functools import wraps
 
 logger = logging.getLogger(__name__)
 
 @contextmanager
-def transaction():
+def transaction(client: MongoClient):
     # First check if there's an existing session
     existing_session = session_context_var.get()
     if existing_session is not None:
@@ -23,7 +23,8 @@ def transaction():
         return
 
     # If no existing session, create a new one
-    client: MongoClient = get_mongo_client()
+    #client: MongoClient = MongoDatabase.mongo_client()
+    logger.info(f'Client on Transaction {client}')
     session = client.start_session()
     session_context_var.set(session)
     
@@ -59,6 +60,7 @@ def transaction():
 def transactional(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
-        with transaction() as session:
+        client = args[0].mongo_database.get_client()
+        with transaction(client) as session:
             return func(*args, **kwargs)
     return wrapper

@@ -1,4 +1,4 @@
-from typing import Tuple, TypeVar, Generic, List, Optional, Type, Any, Dict
+from typing import Tuple, Type, Any, Dict
 from autobyteus.utils.singleton import SingletonMeta
 
 from repository_mongodb.transaction_metaclass import TransactionalMetaclass

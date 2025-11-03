@@ -1,9 +1,9 @@
-from typing import Tuple, TypeVar, Generic, List, Optional, Type, Any, Dict
+from typing import TypeVar, Generic, List, Optional, Any, Dict
 from pymongo.collection import Collection
 
 from repository_mongodb.base_model import BaseModel
 from repository_mongodb.metaclasses import SingletonRepositoryMetaclass
-from repository_mongodb.mongo_client import session_context_var
+from repository_mongodb.mongo_client import session_context_var, MongoDatabase
 
 ModelType = TypeVar("ModelType", bound=BaseModel)
 
@@ -11,8 +11,12 @@ class BaseRepository(Generic[ModelType], metaclass=SingletonRepositoryMetaclass)
     # Subclasses should set this to the concrete model class
     model: ModelType = None
     
-    def __init__(self):
-        self.collection: Collection = self.model.get_collection()
+    def __init__(self, mongo_database: MongoDatabase = MongoDatabase()):
+        self.collection: Collection = self.model.get_collection(mongo_database)
+        self.mongo_database = mongo_database
+
+    def get_db(self):
+        return self.mongo_database
 
     @property
     def session(self):

@@ -1,7 +1,7 @@
 from typing import Optional
 from bson import ObjectId
 
-from repository_mongodb.mongo_client import get_mongo_database
+from repository_mongodb.mongo_client import MongoDatabase
 
 class BaseModel:
     __collection_name__: str
@@ -12,5 +12,5 @@ class BaseModel:
             setattr(self, key, value)
 
     @classmethod
-    def get_collection(cls):
-        return get_mongo_database()[cls.__collection_name__]
+    def get_collection(cls, mongo_database: MongoDatabase):
+        return mongo_database.get_collection(cls.__collection_name__)

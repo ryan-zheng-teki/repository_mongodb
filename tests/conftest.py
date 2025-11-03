@@ -2,10 +2,12 @@ import os
 import pytest
 import time
 import logging
-from pymongo import MongoClient
-from pymongo.errors import ServerSelectionTimeoutError
+
+from bson.codec_options import TypeRegistry
+
 from repository_mongodb.mongo_config import MongoConfig
-from repository_mongodb.mongo_client import get_mongo_client, get_mongo_database
+from repository_mongodb.mongo_client import MongoClientBuilder, MongoDatabase
+from repository_mongodb.typecodecs import DecimalCodec
 
 # Set up logging
 #logging.basicConfig(level=logging.DEBUG)
@@ -42,11 +44,9 @@ def mongo_config():
 
 @pytest.fixture(scope="session")
 def mongo_client(mongo_config):
-    logger.debug("Creating MongoDB client")
-    client = MongoClient(
-        mongo_config.get_connection_uri(),
-        serverSelectionTimeoutMS=5000
-    )
+    type_registry = TypeRegistry([DecimalCodec()])
+    client = MongoClientBuilder().with_type_registry(type_registry).build()
+    logger.debug(f'Created MongoDB client {client}')
     
     if not wait_for_mongodb(client):
         pytest.fail("MongoDB not ready within timeout period")
@@ -56,8 +56,8 @@ def mongo_client(mongo_config):
 
 @pytest.fixture(scope="session")
 def mongo_database(mongo_client, mongo_config):
-    logger.debug(f"Getting database: {mongo_config.database}")
-    return mongo_client[mongo_config.database]
+    logger.debug(f"Creating Database for: {mongo_config.database} with {mongo_client}")
+    return MongoDatabase(mongo_client, mongo_config.database).get_database()
 
 @pytest.fixture(autouse=True)
 def cleanup_database(mongo_database):
